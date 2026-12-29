@@ -245,7 +245,9 @@ export function ProfilePage() {
                   src={avatarSrc}
                   alt=""
                   className="absolute inset-0 h-full w-full rounded-full object-cover"
-                  onError={(event) => { event.currentTarget.style.display = 'none'; }}
+                  onError={(event) => {
+                    event.currentTarget.style.display = 'none';
+                  }}
                 />
               )}
             </span>

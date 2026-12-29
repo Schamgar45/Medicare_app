@@ -107,7 +107,9 @@ function PharmacyPOS() {
         {medicationQuery.isLoading ? (
           <div className="card p-8 text-center text-sm text-sub">Chargement du catalogue…</div>
         ) : medicationQuery.isError ? (
-          <div className="card p-8 text-center text-sm text-bad">Impossible de charger le catalogue.</div>
+          <div className="card p-8 text-center text-sm text-bad">
+            Impossible de charger le catalogue.
+          </div>
         ) : shown.length ? (
           <div className="grid min-h-0 gap-3 overflow-y-auto overscroll-contain pr-1 sm:grid-cols-2 xl:max-h-[clamp(12rem,calc(100dvh-26rem),42rem)] 2xl:grid-cols-3">
             {shown.map((medication) => {
@@ -145,7 +147,9 @@ function PharmacyPOS() {
 
       <aside className="card flex h-fit flex-col xl:sticky xl:top-4">
         <div className="flex items-center justify-between border-b p-4">
-          <h2 className="flex items-center gap-2 font-bold"><ShoppingCart className="h-4 w-4" /> Panier</h2>
+          <h2 className="flex items-center gap-2 font-bold">
+            <ShoppingCart className="h-4 w-4" /> Panier
+          </h2>
           <Badge>{cart.reduce((sum, line) => sum + line.quantity, 0)} article(s)</Badge>
         </div>
         <div className="max-h-[38vh] min-h-24 divide-y overflow-y-auto px-4">
@@ -227,7 +231,8 @@ function PharmacyPOS() {
             </select>
           </label>
           <div className="flex items-center justify-between border-t pt-3 text-lg font-extrabold">
-            <span>Total</span><span className="tabular-nums">{money(total)}</span>
+            <span>Total</span>
+            <span className="tabular-nums">{money(total)}</span>
           </div>
           <button
             className="btn btn-primary w-full justify-center py-3"
@@ -482,14 +487,12 @@ export function PharmacyPage() {
             batch: { label: 'Ajouter du stock', onClick: createActions.batch },
             move: { label: 'Nouveau mouvement', onClick: createActions.move },
           }[activeTabId];
-          return (
-            action?.onClick ? (
-              <button className="btn btn-primary" onClick={action.onClick}>
-                <Plus className="h-4 w-4" />
-                {t(action.label)}
-              </button>
-            ) : null
-          );
+          return action?.onClick ? (
+            <button className="btn btn-primary" onClick={action.onClick}>
+              <Plus className="h-4 w-4" />
+              {t(action.label)}
+            </button>
+          ) : null;
         }}
         tabs={[
           {

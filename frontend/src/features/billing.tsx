@@ -35,7 +35,8 @@ const invoiceCfg: ResourceConfig<Invoice> = {
   ordering: '-invoice_date',
   embedded: true,
   detailPath: (i) => `/billing/invoices/${i.id}`,
-  mobileTitle: (i) => `${i.invoice_number} · ${fullName(i.patient_detail) || i.customer_name || 'Client comptoir'}`,
+  mobileTitle: (i) =>
+    `${i.invoice_number} · ${fullName(i.patient_detail) || i.customer_name || 'Client comptoir'}`,
   filters: [
     {
       name: 'status',
@@ -54,7 +55,11 @@ const invoiceCfg: ResourceConfig<Invoice> = {
     {
       key: 'p',
       header: 'Patient',
-      render: (i) => <span className="font-semibold">{fullName(i.patient_detail) || i.customer_name || 'Client comptoir'}</span>,
+      render: (i) => (
+        <span className="font-semibold">
+          {fullName(i.patient_detail) || i.customer_name || 'Client comptoir'}
+        </span>
+      ),
       hideOnMobile: true,
     },
     { key: 's', header: 'Département', render: (i) => i.service_detail?.name || '—' },
@@ -103,7 +108,8 @@ const paymentCfg: ResourceConfig<Payment> = {
   canDelete: true,
   ordering: '-payment_date',
   embedded: true,
-  mobileTitle: (p) => `${p.payment_number} · ${fullName(p.patient_detail) || p.customer_name || 'Client comptoir'}`,
+  mobileTitle: (p) =>
+    `${p.payment_number} · ${fullName(p.patient_detail) || p.customer_name || 'Client comptoir'}`,
   filters: [{ name: 'payment_method', label: 'Tous les modes', options: opts(PAY_METHODS) }],
   columns: [
     {
@@ -114,7 +120,11 @@ const paymentCfg: ResourceConfig<Payment> = {
     {
       key: 'p',
       header: 'Patient',
-      render: (p) => <span className="font-semibold">{fullName(p.patient_detail) || p.customer_name || 'Client comptoir'}</span>,
+      render: (p) => (
+        <span className="font-semibold">
+          {fullName(p.patient_detail) || p.customer_name || 'Client comptoir'}
+        </span>
+      ),
       hideOnMobile: true,
     },
     { key: 'f', header: 'Facture', render: (p) => p.invoice_number },
@@ -450,7 +460,10 @@ export function InvoiceDetailPage() {
                 <div className="card p-5">
                   <InfoGrid
                     items={[
-                      ['Client / patient', fullName(inv.patient_detail) || inv.customer_name || 'Client comptoir'],
+                      [
+                        'Client / patient',
+                        fullName(inv.patient_detail) || inv.customer_name || 'Client comptoir',
+                      ],
                       ['Téléphone', inv.patient_detail?.phone || inv.customer_phone],
                       ['Département', inv.service_detail?.name],
                       ['Date', fmtDate(inv.invoice_date)],

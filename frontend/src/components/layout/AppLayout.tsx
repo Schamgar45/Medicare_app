@@ -106,19 +106,14 @@ function SideNav({
                   clsx(
                     'relative mx-3 mb-1 flex items-center gap-2.5 rounded-md py-2 text-xs font-medium transition-colors',
                     collapsed ? 'mx-2 justify-center px-0' : 'px-2.5',
-                    isActive
-                      ? 'bg-brand/15 text-brand'
-                      : 'text-sub hover:bg-sunken hover:text-ink',
+                    isActive ? 'bg-brand/15 text-brand' : 'text-sub hover:bg-sunken hover:text-ink',
                   )
                 }
               >
                 {({ isActive }) => (
                   <>
                     <Icon
-                      className={clsx(
-                        'h-4 w-4 shrink-0',
-                        isActive ? 'text-brand' : 'text-mute',
-                      )}
+                      className={clsx('h-4 w-4 shrink-0', isActive ? 'text-brand' : 'text-mute')}
                     />
                     {!collapsed && (
                       <>
