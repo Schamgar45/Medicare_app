@@ -11,7 +11,8 @@ laboratoire, pharmacie, facturation, notifications et tableau de bord.
 
 Les jetons d'accès sont invalidés immédiatement après un changement de mot de passe; les jetons
 refresh correspondants ne peuvent plus renouveler la session. Le front conserve les jetons dans
-`sessionStorage` et demande leur révocation au logout ou à la fermeture de l'onglet.
+`localStorage` : la session survit à la fermeture du navigateur jusqu'à l'expiration du refresh
+token (7 jours) ou à la déconnexion explicite.
 
 > Le détail des changements d'API destinés au front est dans [`../BACKEND_CHANGES.md`](../BACKEND_CHANGES.md).
 
@@ -46,7 +47,7 @@ L'API répond sur <http://127.0.0.1:8000/api/> et Swagger sur <http://127.0.0.1:
 | `DJANGO_SECRET_KEY` | clé de dev | **obligatoire** si `DJANGO_DEBUG=false` |
 | `DJANGO_DEBUG` | `true` | `false` en production |
 | `DJANGO_ALLOWED_HOSTS` | `localhost,127.0.0.1,...` | hôtes servis, séparés par des virgules |
-| `CORS_ALLOWED_ORIGINS` | `localhost:5173`, `127.0.0.1:5173`, `localhost:3000` | origines du front autorisées |
+| `CORS_ALLOWED_ORIGINS` | `localhost:5173`, `127.0.0.1:5173`, `localhost:5174`, `127.0.0.1:5174`, `localhost:3000` | origines du front autorisées |
 | `DATABASE_URL` | vide | URI PostgreSQL complète (ex. URI de connexion Supabase); active PostgreSQL si renseignée |
 | `USE_POSTGRES` | `false` | `true` pour utiliser PostgreSQL avec les variables `DB_*` |
 | `DB_NAME` `DB_USER` `DB_PASSWORD` `DB_HOST` | — | requis si `USE_POSTGRES=true` et `DATABASE_URL` vide |

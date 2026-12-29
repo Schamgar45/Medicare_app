@@ -345,7 +345,7 @@ STORAGES = {
 
 # Les avatars restent en local en développement et partent vers Supabase Storage
 # en production quand SUPABASE_S3_ENDPOINT_URL est défini.
-MEDIA_URL = "media/"
+MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
 REST_FRAMEWORK = {
@@ -419,7 +419,7 @@ SIMPLE_JWT = {
 # CORS : origines du front autorisées à appeler l'API
 CORS_ALLOWED_ORIGINS = env_list(
     "CORS_ALLOWED_ORIGINS",
-    "http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000",
+    "http://localhost:5173,http://127.0.0.1:5173,http://localhost:5174,http://127.0.0.1:5174,http://localhost:3000",
 )
 
 # Deux transports possibles, sans domaine à acheter :

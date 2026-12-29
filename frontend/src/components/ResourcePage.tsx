@@ -1,5 +1,5 @@
 import { ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
-import { Plus, Search, Pencil, Trash2 } from 'lucide-react';
+import { Plus, Search, Pencil, Trash2, MoreVertical } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { PageHeader, DataTable, Column, Pagination, Confirm } from './ui';
 import { FormModal, FieldDef } from './FormModal';
@@ -138,28 +138,46 @@ export function ResourcePage<T extends { id: number }>({
       {
         key: '_actions',
         header: '',
-        className: 'w-28 text-right',
+        className: 'w-16 text-right',
         render: (r: T) => (
-          <div className="flex justify-end gap-1" onClick={(e) => e.stopPropagation()}>
-            {cfg.rowActions?.(r)}
-            {canEdit && (!cfg.canEditRow || cfg.canEditRow(r)) && (
-              <button
-                className="rounded-md p-2 text-sub hover:bg-sunken"
-                aria-label={t('Modifier')}
-                onClick={() => setEditing(r)}
+          <div className="flex justify-end" onClick={(e) => e.stopPropagation()}>
+            <details className="group relative">
+              <summary
+                className="grid h-9 w-9 cursor-pointer list-none place-items-center rounded-md text-sub hover:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 [&::-webkit-details-marker]:hidden"
+                aria-label={t('Actions')}
+                title={t('Actions')}
               >
-                <Pencil className="h-4 w-4" />
-              </button>
-            )}
-            {canDelete && (!cfg.canDeleteRow || cfg.canDeleteRow(r)) && (
-              <button
-                className="rounded-md p-2 text-bad hover:bg-bad/10"
-                aria-label={t('Supprimer')}
-                onClick={() => setDeleting(r)}
+                <MoreVertical className="h-4 w-4" />
+              </summary>
+              <div
+                className="absolute right-0 top-full z-30 mt-1 min-w-44 rounded-lg border border-line bg-surface p-1 shadow-xl"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  const details = e.currentTarget.closest('details');
+                  if (details) details.open = false;
+                }}
               >
-                <Trash2 className="h-4 w-4" />
-              </button>
-            )}
+                {cfg.rowActions?.(r)}
+                {canEdit && (!cfg.canEditRow || cfg.canEditRow(r)) && (
+                  <button
+                    className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-ink hover:bg-sunken"
+                    aria-label={t('Modifier')}
+                    onClick={() => setEditing(r)}
+                  >
+                    <Pencil className="h-4 w-4" /> {t('Modifier')}
+                  </button>
+                )}
+                {canDelete && (!cfg.canDeleteRow || cfg.canDeleteRow(r)) && (
+                  <button
+                    className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-bad hover:bg-bad/10"
+                    aria-label={t('Supprimer')}
+                    onClick={() => setDeleting(r)}
+                  >
+                    <Trash2 className="h-4 w-4" /> {t('Supprimer')}
+                  </button>
+                )}
+              </div>
+            </details>
           </div>
         ),
       },

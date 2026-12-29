@@ -168,6 +168,7 @@ export function Modal({
   children,
   footer,
   wide,
+  accentHeader,
 }: {
   open: boolean;
   onClose: () => void;
@@ -175,6 +176,7 @@ export function Modal({
   children: ReactNode;
   footer?: ReactNode;
   wide?: boolean;
+  accentHeader?: boolean;
 }) {
   useEffect(() => {
     if (!open) return;
@@ -202,12 +204,20 @@ export function Modal({
           wide ? 'sm:max-w-3xl' : 'sm:max-w-xl',
         )}
       >
-        <div className="flex items-center justify-between border-b px-5 py-4">
+        <div
+          className={clsx(
+            'flex items-center justify-between border-b px-5 py-4',
+            accentHeader && 'bg-brand text-brand-ink',
+          )}
+        >
           <h2 className="text-base font-bold">{title}</h2>
           <button
             onClick={onClose}
             aria-label={t('Fermer')}
-            className="rounded-md p-1 text-sub hover:bg-sunken"
+            className={clsx(
+              'rounded-md p-1',
+              accentHeader ? 'text-brand-ink/80 hover:bg-brand-ink/10' : 'text-sub hover:bg-sunken',
+            )}
           >
             <X className="h-5 w-5" />
           </button>

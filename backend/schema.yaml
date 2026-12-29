@@ -1871,7 +1871,6 @@ paths:
           multipart/form-data:
             schema:
               $ref: '#/components/schemas/InvoiceRequest'
-        required: true
       security:
       - jwtAuth: []
       responses:
@@ -1924,7 +1923,6 @@ paths:
           multipart/form-data:
             schema:
               $ref: '#/components/schemas/InvoiceRequest'
-        required: true
       security:
       - jwtAuth: []
       responses:
@@ -1981,6 +1979,33 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/invoices/pharmacy-sale/:
+    post:
+      operationId: invoices_pharmacy_sale_create
+      description: Encaisse un panier pharmacie et met à jour facture, paiement et
+        lots atomiquement.
+      tags:
+      - invoices
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InvoiceRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/InvoiceRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/InvoiceRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invoice'
+          description: ''
   /api/lab/requests/:
     get:
       operationId: lab_requests_list
@@ -5615,9 +5640,8 @@ components:
           maxLength: 20
         heart_rate:
           type: integer
-          maximum: 9223372036854775807
-          minimum: -9223372036854775808
-          format: int64
+          maximum: 2147483647
+          minimum: -2147483648
           nullable: true
         diagnosis:
           type: string
@@ -5683,9 +5707,8 @@ components:
           maxLength: 20
         heart_rate:
           type: integer
-          maximum: 9223372036854775807
-          minimum: -9223372036854775808
-          format: int64
+          maximum: 2147483647
+          minimum: -2147483648
           nullable: true
         diagnosis:
           type: string
@@ -5954,10 +5977,17 @@ components:
           maxLength: 50
         patient:
           type: integer
+          nullable: true
         patient_detail:
           allOf:
           - $ref: '#/components/schemas/InvoicePatient'
           readOnly: true
+        customer_name:
+          type: string
+          maxLength: 200
+        customer_phone:
+          type: string
+          maxLength: 30
         service:
           type: integer
           nullable: true
@@ -6025,7 +6055,6 @@ components:
       - id
       - invoice_date
       - items
-      - patient
       - patient_detail
       - service_detail
       - subtotal
@@ -6050,9 +6079,8 @@ components:
           maxLength: 255
         quantity:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         unit_price:
           type: string
           format: decimal
@@ -6118,9 +6146,8 @@ components:
           maxLength: 255
         quantity:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         unit_price:
           type: string
           format: decimal
@@ -6163,6 +6190,13 @@ components:
           maxLength: 50
         patient:
           type: integer
+          nullable: true
+        customer_name:
+          type: string
+          maxLength: 200
+        customer_phone:
+          type: string
+          maxLength: 30
         service:
           type: integer
           nullable: true
@@ -6177,8 +6211,6 @@ components:
           pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
         status:
           $ref: '#/components/schemas/InvoiceStatusEnum'
-      required:
-      - patient
     InvoiceService:
       type: object
       description: 'Département : le nom et la couleur du cachet viennent d''ici.'
@@ -6620,9 +6652,8 @@ components:
           maxLength: 50
         minimum_stock:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         unit_price:
           type: string
           format: decimal
@@ -6663,16 +6694,14 @@ components:
           readOnly: true
         batch_number:
           type: string
-          maxLength: 100
         expiration_date:
           type: string
           format: date
           nullable: true
         quantity:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         purchase_price:
           type: string
           format: decimal
@@ -6682,7 +6711,6 @@ components:
           format: date-time
           readOnly: true
       required:
-      - batch_number
       - created_at
       - id
       - medication
@@ -6694,23 +6722,19 @@ components:
           type: integer
         batch_number:
           type: string
-          minLength: 1
-          maxLength: 100
         expiration_date:
           type: string
           format: date
           nullable: true
         quantity:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         purchase_price:
           type: string
           format: decimal
           pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
       required:
-      - batch_number
       - medication
     MedicationRequest:
       type: object
@@ -6736,9 +6760,8 @@ components:
           maxLength: 50
         minimum_stock:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         unit_price:
           type: string
           format: decimal
@@ -7438,9 +7461,8 @@ components:
           maxLength: 20
         heart_rate:
           type: integer
-          maximum: 9223372036854775807
-          minimum: -9223372036854775808
-          format: int64
+          maximum: 2147483647
+          minimum: -2147483648
           nullable: true
         diagnosis:
           type: string
@@ -7488,9 +7510,8 @@ components:
           maxLength: 255
         quantity:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         unit_price:
           type: string
           format: decimal
@@ -7505,6 +7526,13 @@ components:
           maxLength: 50
         patient:
           type: integer
+          nullable: true
+        customer_name:
+          type: string
+          maxLength: 200
+        customer_phone:
+          type: string
+          maxLength: 30
         service:
           type: integer
           nullable: true
@@ -7610,17 +7638,14 @@ components:
           type: integer
         batch_number:
           type: string
-          minLength: 1
-          maxLength: 100
         expiration_date:
           type: string
           format: date
           nullable: true
         quantity:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         purchase_price:
           type: string
           format: decimal
@@ -7649,9 +7674,8 @@ components:
           maxLength: 50
         minimum_stock:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         unit_price:
           type: string
           format: decimal
@@ -7760,9 +7784,8 @@ components:
           maxLength: 100
         quantity:
           type: integer
-          maximum: 9223372036854775807
-          minimum: -9223372036854775808
-          format: int64
+          maximum: 2147483647
+          minimum: -2147483648
           nullable: true
         instructions:
           type: string
@@ -7853,9 +7876,8 @@ components:
           $ref: '#/components/schemas/StockMovementTypeEnum'
         quantity:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         reason:
           type: string
         reference:
@@ -8118,6 +8140,9 @@ components:
           allOf:
           - $ref: '#/components/schemas/InvoicePatient'
           readOnly: true
+        customer_name:
+          type: string
+          readOnly: true
         service_detail:
           allOf:
           - $ref: '#/components/schemas/InvoiceService'
@@ -8151,6 +8176,7 @@ components:
           type: string
       required:
       - amount
+      - customer_name
       - id
       - invoice
       - invoice_balance
@@ -8318,9 +8344,8 @@ components:
           maxLength: 100
         quantity:
           type: integer
-          maximum: 9223372036854775807
-          minimum: -9223372036854775808
-          format: int64
+          maximum: 2147483647
+          minimum: -2147483648
           nullable: true
         instructions:
           type: string
@@ -8356,9 +8381,8 @@ components:
           maxLength: 100
         quantity:
           type: integer
-          maximum: 9223372036854775807
-          minimum: -9223372036854775808
-          format: int64
+          maximum: 2147483647
+          minimum: -2147483648
           nullable: true
         instructions:
           type: string
@@ -8500,9 +8524,8 @@ components:
           $ref: '#/components/schemas/StockMovementTypeEnum'
         quantity:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         reason:
           type: string
         reference:
@@ -8536,9 +8559,8 @@ components:
           $ref: '#/components/schemas/StockMovementTypeEnum'
         quantity:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         reason:
           type: string
         reference:

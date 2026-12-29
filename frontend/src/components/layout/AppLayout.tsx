@@ -3,14 +3,17 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
   Bell,
+  Check,
+  ChevronDown,
   ChevronRight,
-  Languages,
+  Globe2,
+  Info,
   LogOut,
   Menu,
-  Moon,
+  Palette,
   Search,
   SlidersHorizontal,
-  Sun,
+  UserRound,
   X,
 } from 'lucide-react';
 import clsx from 'clsx';
@@ -23,6 +26,7 @@ import { label, initials, fmtDateTime } from '@/lib/format';
 import { CIRCUIT, NAV, NavGroup, NavItem, allowed } from './nav';
 import { useList, useAction } from '@/lib/queries';
 import type { AppNotification, Dashboard } from '@/lib/types';
+import { Modal } from '@/components/ui';
 
 function Brand() {
   useLanguage();
@@ -103,8 +107,8 @@ function SideNav({
                     'relative mx-3 mb-1 flex items-center gap-2.5 rounded-md py-2 text-xs font-medium transition-colors',
                     collapsed ? 'mx-2 justify-center px-0' : 'px-2.5',
                     isActive
-                      ? 'bg-[#ddf3e9] text-[#08785f]'
-                      : 'text-sub hover:bg-[#f2f6f4] hover:text-ink',
+                      ? 'bg-brand/15 text-brand'
+                      : 'text-sub hover:bg-sunken hover:text-ink',
                   )
                 }
               >
@@ -113,7 +117,7 @@ function SideNav({
                     <Icon
                       className={clsx(
                         'h-4 w-4 shrink-0',
-                        isActive ? 'text-[#08785f]' : 'text-mute',
+                        isActive ? 'text-brand' : 'text-mute',
                       )}
                     />
                     {!collapsed && (
@@ -121,7 +125,7 @@ function SideNav({
                         <span className="flex-1">{t(l)}</span>
                         {isActive ? (
                           <span
-                            className="h-1 w-1 shrink-0 rounded-full bg-[#08785f]"
+                            className="h-1 w-1 shrink-0 rounded-full bg-brand"
                             aria-hidden="true"
                           />
                         ) : (
@@ -132,7 +136,7 @@ function SideNav({
                     {collapsed && <span className="sr-only">{t(l)}</span>}
                     {collapsed && isActive && (
                       <span
-                        className="absolute right-0.5 h-1 w-1 rounded-full bg-[#08785f]"
+                        className="absolute right-0.5 h-1 w-1 rounded-full bg-brand"
                         aria-hidden="true"
                       />
                     )}
@@ -173,11 +177,17 @@ function SideFoot({
         )}
       >
         {avatar ? (
-          <img
-            src={avatar}
-            alt=""
-            className="h-10 w-10 shrink-0 rounded-full object-cover ring-2 ring-navy/20"
-          />
+          <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-full bg-navy text-sm font-bold text-white ring-2 ring-navy/20">
+            {initials(name) || '?'}
+            <img
+              src={avatar}
+              alt=""
+              className="absolute inset-0 h-full w-full rounded-full object-cover"
+              onError={(event) => {
+                event.currentTarget.style.display = 'none';
+              }}
+            />
+          </span>
         ) : (
           <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-navy text-sm font-bold text-white">
             {initials(name) || '?'}
@@ -466,13 +476,35 @@ function GlobalSearch({ role }: { role?: string }) {
 export function AppLayout() {
   const { user, logout, can } = useAuth();
   const { theme, toggle } = useTheme();
-  const { language, toggleLanguage } = useLanguage();
+  const { language, setLanguage } = useLanguage();
   const loc = useLocation();
   const [open, setOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [languageOpen, setLanguageOpen] = useState(false);
+  const profileRef = useRef<HTMLDivElement>(null);
   const nav = useNavigate();
   const counts = useCounts();
-  useEffect(() => setOpen(false), [loc.pathname]);
+  useEffect(() => {
+    setOpen(false);
+    setProfileOpen(false);
+  }, [loc.pathname]);
+  useEffect(() => {
+    if (!profileOpen) return;
+    const closeOnOutsideClick = (event: PointerEvent) => {
+      if (event.target instanceof Node && !profileRef.current?.contains(event.target))
+        setProfileOpen(false);
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setProfileOpen(false);
+    };
+    document.addEventListener('pointerdown', closeOnOutsideClick);
+    document.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.removeEventListener('pointerdown', closeOnOutsideClick);
+      document.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [profileOpen]);
 
   const items = NAV.filter((n) => allowed(n, user?.role));
   const name = `${user?.first_name ?? ''} ${user?.last_name ?? ''}`.trim() || user?.username || '';
@@ -567,43 +599,122 @@ export function AppLayout() {
             <Brand />
             <GlobalSearch role={user?.role} />
             <div className="flex shrink-0 items-center gap-3">
-              <button
-                className="inline-flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-full border bg-surface px-2 text-sub hover:bg-sunken"
-                onClick={toggleLanguage}
-                aria-label={t(language === 'fr' ? 'Passer en anglais' : 'Passer en français')}
-                title={t(language === 'fr' ? 'Passer en anglais' : 'Passer en français')}
-              >
-                <Languages className="h-[18px] w-[18px]" />
-                <span className="text-[10px] font-bold">{language.toUpperCase()}</span>
-              </button>
-              <button
-                className="grid h-10 w-10 place-items-center rounded-full border bg-surface text-sub hover:bg-sunken"
-                onClick={toggle}
-                aria-label={t(theme === 'dark' ? 'Mode clair' : 'Mode sombre')}
-              >
-                {theme === 'dark' ? (
-                  <Sun className="h-[18px] w-[18px]" />
-                ) : (
-                  <Moon className="h-[18px] w-[18px]" />
-                )}
-              </button>
               <Notifications />
-              <NavLink
-                to="/mon-profil"
-                className="relative hidden h-10 w-10 items-center justify-center rounded-full bg-navy text-xs font-bold text-white ring-2 ring-brand/20 transition hover:ring-brand/40 md:flex"
-                aria-label={t('Ouvrir mon profil (en ligne)')}
-                title={`${name} · ${t(label(user?.role))} · ${t('En ligne')}`}
-              >
-                {user?.avatar ? (
-                  <img src={user.avatar} alt="" className="h-10 w-10 rounded-full object-cover" />
-                ) : (
-                  <span>{initials(name) || '?'}</span>
+              <div ref={profileRef} className="relative">
+                <button
+                  type="button"
+                  className="flex h-10 items-center gap-2 rounded-full border bg-surface py-1 pl-1 pr-2 text-sub transition hover:bg-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+                  onClick={() => setProfileOpen((value) => !value)}
+                  aria-label={t('Ouvrir le menu du profil')}
+                  aria-haspopup="menu"
+                  aria-expanded={profileOpen}
+                  aria-controls="profile-menu"
+                >
+                  <span className="relative grid h-8 w-8 place-items-center rounded-full bg-navy text-xs font-bold text-white ring-2 ring-brand/20">
+                    {initials(name) || '?'}
+                    {user?.avatar && (
+                      <img
+                        src={user.avatar}
+                        alt=""
+                        className="absolute inset-0 h-full w-full rounded-full object-cover"
+                        onError={(event) => {
+                          event.currentTarget.style.display = 'none';
+                        }}
+                      />
+                    )}
+                    <span
+                      className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-surface bg-ok"
+                      aria-hidden="true"
+                    />
+                  </span>
+                  <ChevronDown
+                    className={clsx('h-4 w-4 transition-transform', profileOpen && 'rotate-180')}
+                    aria-hidden="true"
+                  />
+                </button>
+                {profileOpen && (
+                  <div
+                    id="profile-menu"
+                    role="menu"
+                    aria-label={t('Menu du profil')}
+                    className="absolute right-0 top-full z-50 mt-3 w-[min(21rem,calc(100vw-2rem))] overflow-hidden rounded-xl border bg-surface shadow-xl"
+                  >
+                    <div className="border-b px-5 py-5 text-center">
+                      <span className="relative mx-auto mb-3 grid h-14 w-14 place-items-center overflow-hidden rounded-full bg-brand/10 text-base font-semibold text-brand">
+                        {initials(name) || '?'}
+                        {user?.avatar && (
+                          <img
+                            src={user.avatar}
+                            alt=""
+                            className="absolute inset-0 h-full w-full rounded-full object-cover"
+                            onError={(event) => {
+                              event.currentTarget.style.display = 'none';
+                            }}
+                          />
+                        )}
+                      </span>
+                      <p className="truncate font-bold text-ink">{name}</p>
+                      <p className="mt-1 truncate text-sm font-medium text-brand">
+                        {t(label(user?.role))}
+                      </p>
+                      {user?.email && (
+                        <p className="mt-1 truncate text-xs text-mute">{user.email}</p>
+                      )}
+                    </div>
+                    <div className="py-2">
+                      <NavLink
+                        to="/mon-profil"
+                        role="menuitem"
+                        onClick={() => setProfileOpen(false)}
+                        className="flex w-full items-center gap-3 px-5 py-3 text-left text-sm text-ink transition hover:bg-sunken focus-visible:bg-sunken focus-visible:outline-none"
+                      >
+                        <UserRound className="h-5 w-5 shrink-0 text-sub" />
+                        <span className="flex-1">{t('Mes informations')}</span>
+                        <ChevronRight className="h-4 w-4 text-mute" />
+                      </NavLink>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          toggle();
+                          setProfileOpen(false);
+                        }}
+                        className="flex w-full items-center gap-3 px-5 py-3 text-left text-sm text-ink transition hover:bg-sunken focus-visible:bg-sunken focus-visible:outline-none"
+                      >
+                        <Palette className="h-5 w-5 shrink-0 text-sub" />
+                        <span className="flex-1">{t('Apparence')}</span>
+                        <span className="text-xs text-mute">
+                          {t(theme === 'dark' ? 'Sombre' : 'Clair')}
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setLanguageOpen(true);
+                          setProfileOpen(false);
+                        }}
+                        className="flex w-full items-center gap-3 px-5 py-3 text-left text-sm text-ink transition hover:bg-sunken focus-visible:bg-sunken focus-visible:outline-none"
+                      >
+                        <Globe2 className="h-5 w-5 shrink-0 text-sub" />
+                        <span className="flex-1">{t('Langue')}</span>
+                        <span className="text-xs font-medium uppercase text-mute">{language}</span>
+                      </button>
+                    </div>
+                    <div className="border-t py-2">
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={handleLogout}
+                        className="flex w-full items-center gap-3 px-5 py-3 text-left text-sm font-medium text-bad transition hover:bg-bad/5 focus-visible:bg-bad/5 focus-visible:outline-none"
+                      >
+                        <LogOut className="h-5 w-5 shrink-0" />
+                        {t('Se déconnecter')}
+                      </button>
+                    </div>
+                  </div>
                 )}
-                <span
-                  className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-surface bg-ok"
-                  aria-hidden="true"
-                />
-              </NavLink>
+              </div>
             </div>
           </div>
           {circuit.length > 0 && (
@@ -651,6 +762,53 @@ export function AppLayout() {
           </span>
         </footer>
       </div>
+      <Modal
+        open={languageOpen}
+        onClose={() => setLanguageOpen(false)}
+        title={t('Langue')}
+        accentHeader
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-sub">
+            {t('Choisissez la langue utilisée dans l’application.')}
+          </p>
+          <div className="space-y-2">
+            {(
+              [
+                ['fr', 'Français'],
+                ['en', 'English'],
+              ] as const
+            ).map(([code, languageName]) => {
+              const selected = language === code;
+              return (
+                <button
+                  key={code}
+                  type="button"
+                  onClick={() => setLanguage(code)}
+                  aria-pressed={selected}
+                  className={clsx(
+                    'flex min-h-14 w-full items-center justify-between rounded-lg border px-4 py-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40',
+                    selected
+                      ? 'border-brand bg-brand/10 text-brand'
+                      : 'border-line bg-surface text-ink hover:border-brand/50 hover:bg-sunken',
+                  )}
+                >
+                  <span className="text-sm font-semibold">{languageName}</span>
+                  {selected && (
+                    <span className="grid h-6 w-6 place-items-center rounded-full bg-brand text-brand-ink">
+                      <Check className="h-4 w-4" />
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+          <p className="flex items-start gap-2 text-xs text-mute">
+            <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+            {t('Votre préférence de langue est enregistrée sur cet appareil.')}
+          </p>
+        </div>
+      </Modal>
     </div>
   );
 }

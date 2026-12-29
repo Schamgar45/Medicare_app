@@ -34,8 +34,14 @@ export type LabRequest = ApiResponse<'LabRequest'>;
 export type LabResult = ApiResponse<'LabResult'>;
 export type BillingItem = ApiResponse<'BillingItem'>;
 export type InvoiceItem = ApiResponse<'InvoiceItem'>;
-export type Invoice = ApiResponse<'Invoice'> & { items: InvoiceItem[] };
-export type Payment = ApiResponse<'Payment'>;
+export type Invoice = Omit<ApiResponse<'Invoice'>, 'patient' | 'patient_detail'> & {
+  patient?: number | null;
+  patient_detail?: ApiResponse<'InvoicePatient'> | null;
+  customer_name: string;
+  customer_phone: string;
+  items: InvoiceItem[];
+};
+export type Payment = ApiResponse<'Payment'> & { customer_name?: string };
 export type AppNotification = ApiResponse<'Notification'>;
 export type MonthPoint = ApiResponse<'MonthPoint'>;
 export type Dashboard = components['schemas']['Dashboard'];

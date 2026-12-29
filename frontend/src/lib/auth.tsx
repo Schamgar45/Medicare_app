@@ -8,7 +8,7 @@ import {
   ReactNode,
 } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { api, tokenStore, AUTH_LOST, watchSessionClose } from './api';
+import { api, tokenStore, AUTH_LOST } from './api';
 import type { Doctor, Role, User } from './types';
 
 interface AuthState {
@@ -70,9 +70,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       active = false;
     };
   }, [loadDoctor]);
-
-  // Fermeture de l'onglet = fin de session (côté navigateur et côté serveur).
-  useEffect(() => watchSessionClose(), []);
 
   useEffect(() => {
     const onLost = () => {

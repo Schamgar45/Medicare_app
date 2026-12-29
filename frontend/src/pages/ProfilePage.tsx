@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import {
-  Camera,
+  Pencil,
   Eye,
   EyeOff,
   KeyRound,
@@ -238,25 +238,17 @@ export function ProfilePage() {
       <div className="card overflow-hidden">
         <div className="flex flex-wrap items-center gap-5 p-5 sm:p-6">
           <div className="relative">
-            {avatarSrc ? (
-              <img
-                src={avatarSrc}
-                alt=""
-                className="h-20 w-20 rounded-full object-cover ring-4 ring-brand/15"
-              />
-            ) : (
-              <span className="grid h-20 w-20 place-items-center rounded-full bg-navy text-2xl font-bold text-white ring-4 ring-brand/15">
-                {initials(name) || '?'}
-              </span>
-            )}
-            <button
-              type="button"
-              onClick={() => fileRef.current?.click()}
-              className="absolute -bottom-1 -right-1 grid h-8 w-8 place-items-center rounded-full border bg-surface text-brand shadow hover:bg-sunken"
-              aria-label={t('Modifier la photo')}
-            >
-              <Camera className="h-4 w-4" />
-            </button>
+            <span className="relative grid h-20 w-20 place-items-center rounded-full bg-navy text-2xl font-bold text-white ring-4 ring-brand/15">
+              {initials(name) || '?'}
+              {avatarSrc && (
+                <img
+                  src={avatarSrc}
+                  alt=""
+                  className="absolute inset-0 h-full w-full rounded-full object-cover"
+                  onError={(event) => { event.currentTarget.style.display = 'none'; }}
+                />
+              )}
+            </span>
             <input
               ref={fileRef}
               type="file"
@@ -279,24 +271,26 @@ export function ProfilePage() {
             </p>
           </div>
 
-          <div className="flex gap-2 mt-4 sm:mt-0 sm:ml-auto">
+          <div className="mt-4 flex items-center gap-2 sm:mt-0 sm:ml-auto">
             <button
               type="button"
-              className="btn btn-ghost border-brand text-brand hover:bg-brand/5"
+              className="grid h-10 w-10 place-items-center rounded-lg border border-brand/40 text-brand transition hover:bg-brand/10 disabled:opacity-50"
               onClick={() => fileRef.current?.click()}
               aria-label={t('Modifier la photo')}
+              title={t('Modifier la photo')}
             >
-              <Camera className="h-4 w-4" /> {t('Modifier la photo')}
+              <Pencil className="h-4 w-4" />
             </button>
             {user.avatar && !preview && (
               <button
                 type="button"
-                className="btn btn-ghost border-bad text-bad hover:bg-bad/5"
+                className="grid h-10 w-10 place-items-center rounded-lg border border-bad/40 text-bad transition hover:bg-bad/10 disabled:opacity-50"
                 onClick={() => clearAvatarMut.mutate()}
                 disabled={clearAvatarMut.isPending}
                 aria-label={t('Supprimer la photo')}
+                title={t('Supprimer la photo')}
               >
-                <Trash2 className="h-4 w-4" /> {t('Supprimer la photo')}
+                <Trash2 className="h-4 w-4" />
               </button>
             )}
           </div>

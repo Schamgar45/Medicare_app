@@ -28,10 +28,16 @@ function UserAvatar({ user }: { user: User }) {
   const name = `${user.first_name} ${user.last_name}`.trim() || user.username;
   return (
     <span className="relative grid h-9 w-9 shrink-0 place-items-center rounded-full bg-accent/10 text-xs font-semibold text-accent">
-      {user.avatar ? (
-        <img src={user.avatar} alt="" className="h-full w-full rounded-full object-cover" />
-      ) : (
-        initials(name) || user.username.slice(0, 1).toUpperCase()
+      {initials(name) || user.username.slice(0, 1).toUpperCase()}
+      {user.avatar && (
+        <img
+          src={user.avatar}
+          alt=""
+          className="absolute inset-0 h-full w-full rounded-full object-cover"
+          onError={(event) => {
+            event.currentTarget.style.display = 'none';
+          }}
+        />
       )}
       {user.is_online && (
         <span
@@ -64,21 +70,21 @@ function UserActions({ u }: { u: User }) {
   if (isSelf || !canManage(u)) return null;
   return active ? (
     <button
-      className="rounded-md p-2 text-bad hover:bg-bad/10"
+      className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-bad hover:bg-bad/10"
       title={t('Désactiver le compte')}
       aria-label={t('Désactiver')}
       onClick={toggle}
     >
-      <Ban className="h-4 w-4" />
+      <Ban className="h-4 w-4" /> {t('Désactiver le compte')}
     </button>
   ) : (
     <button
-      className="rounded-md p-2 text-ok hover:bg-ok/10"
+      className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-ok hover:bg-ok/10"
       title={t('Réactiver le compte')}
       aria-label={t('Réactiver')}
       onClick={toggle}
     >
-      <Power className="h-4 w-4" />
+      <Power className="h-4 w-4" /> {t('Réactiver le compte')}
     </button>
   );
 }

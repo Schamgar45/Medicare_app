@@ -162,6 +162,8 @@ class InvoiceSerializer(AutoNumberMixin, serializers.ModelSerializer):
             "invoice_number",
             "patient",
             "patient_detail",
+            "customer_name",
+            "customer_phone",
             "service",
             "service_detail",
             "subtotal",
@@ -198,6 +200,7 @@ class PaymentSerializer(AutoNumberMixin, serializers.ModelSerializer):
 
     # Données du reçu : tout vient de la base, le front n'invente rien.
     patient_detail = InvoicePatientSerializer(source="invoice.patient", read_only=True)
+    customer_name = serializers.CharField(source="invoice.customer_name", read_only=True)
     service_detail = InvoiceServiceSerializer(source="invoice.service", read_only=True)
     invoice_number = serializers.CharField(
         source="invoice.invoice_number", read_only=True
@@ -232,6 +235,7 @@ class PaymentSerializer(AutoNumberMixin, serializers.ModelSerializer):
             "invoice_total",
             "invoice_balance",
             "patient_detail",
+            "customer_name",
             "service_detail",
             "amount",
             "payment_method",

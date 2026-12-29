@@ -1,17 +1,23 @@
-from rest_framework import viewsets
+from rest_framework import serializers, status, viewsets
+from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
+from rest_framework.response import Response
 from django.db import transaction
-from django.db.models import Prefetch, Sum
+from django.db.models import F, Prefetch, Q, Sum
+from django.utils import timezone
 
 from consultations.models import Consultation
 from laboratory.models import LabRequest
 from prescriptions.models import PrescriptionItem
-from users.roles import CASHIER, RECEPTIONIST
+from users.roles import CASHIER, PHARMACIST, RECEPTIONIST
 from users.models import User
 from audit.models import AuditLog
 from audit.services import log_record_action, snapshot_payment
 from notifications.models import Notification
 from notifications.service import send_notification
+from pharmacy.models import MedicationBatch, StockMovement
+from pharmacy.models import Medication
+from services.models import MedicalService
 
 from .models import (
     BillingItem,
@@ -27,7 +33,95 @@ from .serializers import (
     PaymentSerializer,
 )
 
-BILLING_STAFF = [RECEPTIONIST, CASHIER]
+BILLING_STAFF = [RECEPTIONIST, CASHIER, PHARMACIST]
+
+
+class PharmacySaleLineInputSerializer(serializers.Serializer):
+    medication = serializers.IntegerField(min_value=1)
+    quantity = serializers.IntegerField(min_value=1)
+
+
+class PharmacySaleInputSerializer(serializers.Serializer):
+    lines = PharmacySaleLineInputSerializer(many=True, allow_empty=False)
+    payment_method = serializers.ChoiceField(choices=Payment.PaymentMethod.choices)
+    customer_name = serializers.CharField(max_length=200, required=False, allow_blank=True)
+    customer_phone = serializers.CharField(max_length=30, required=False, allow_blank=True)
+
+
+def _invoice_item_stock_reference(item):
+    return f"{item.invoice.invoice_number}#{item.pk}"
+
+
+def _deduct_invoice_item_stock(item, user):
+    """Décrémente les lots FEFO pour une vente comptoir (hors ordonnance déjà délivrée)."""
+    if not item.medication_id or item.prescription_item_id:
+        return
+    batches = list(
+        MedicationBatch.objects.select_for_update()
+        .filter(medication_id=item.medication_id, quantity__gt=0)
+        .filter(
+            Q(expiration_date__isnull=True)
+            | Q(expiration_date__gte=timezone.localdate())
+        )
+        .order_by(F("expiration_date").asc(nulls_last=True), "id")
+    )
+    if sum(batch.quantity for batch in batches) < item.quantity:
+        raise ValidationError(
+            {"quantity": f"Stock insuffisant pour {item.medication.name}."}
+        )
+    remaining = item.quantity
+    reference = _invoice_item_stock_reference(item)
+    for batch in batches:
+        if not remaining:
+            break
+        taken = min(batch.quantity, remaining)
+        batch.quantity -= taken
+        batch.save(update_fields=["quantity"])
+        StockMovement.objects.create(
+            medication=item.medication,
+            batch=batch,
+            movement_type=StockMovement.MovementType.OUT,
+            quantity=taken,
+            reason="Vente pharmacie",
+            reference=reference,
+            performed_by=user,
+        )
+        remaining -= taken
+
+
+def _restore_invoice_item_stock(item, user):
+    """Restaure les lots consommés par une ligne de vente au comptoir."""
+    reference = _invoice_item_stock_reference(item)
+    already_returned = dict(
+        StockMovement.objects.filter(
+            reference=reference,
+            movement_type=StockMovement.MovementType.RETURN,
+        )
+        .values_list("batch_id")
+        .annotate(total=Sum("quantity"))
+    )
+    outgoing = StockMovement.objects.select_related("batch").filter(
+        reference=reference,
+        movement_type=StockMovement.MovementType.OUT,
+    )
+    for movement in outgoing:
+        if movement.batch_id is None:
+            continue
+        quantity_to_return = movement.quantity - already_returned.get(movement.batch_id, 0)
+        if quantity_to_return <= 0:
+            continue
+        batch = MedicationBatch.objects.select_for_update().get(pk=movement.batch_id)
+        batch.quantity += quantity_to_return
+        batch.save(update_fields=["quantity"])
+        StockMovement.objects.create(
+            medication=movement.medication,
+            batch=batch,
+            movement_type=StockMovement.MovementType.RETURN,
+            quantity=quantity_to_return,
+            reason="Annulation vente pharmacie",
+            reference=reference,
+            performed_by=user,
+        )
 
 
 def _notify_billing_staff(title, message, notif_type):
@@ -91,19 +185,24 @@ class InvoiceViewSet(viewsets.ModelViewSet):
         "patient__first_name",
         "patient__last_name",
         "patient__patient_number",
+        "customer_name",
     ]
     ordering_fields = ["id", "invoice_date", "total", "balance"]
     ordering = ["-invoice_date"]
 
     def perform_create(self, serializer):
         with transaction.atomic():
+            if not serializer.validated_data.get("patient") and not serializer.validated_data.get("customer_name"):
+                raise ValidationError(
+                    {"customer_name": "Indiquez un patient ou le nom du client pour cette vente."}
+                )
             invoice = serializer.save(created_by=self.request.user)
             self._add_unbilled_activities(invoice)
             _notify_billing_staff(
                 title="Nouvelle facture",
                 message=(
                     f"La facture {invoice.invoice_number} a été créée pour "
-                    f"{invoice.patient.first_name} {invoice.patient.last_name} "
+                    f"{invoice.patient.first_name + ' ' + invoice.patient.last_name if invoice.patient else invoice.customer_name} "
                     f"(montant : {invoice.total})."
                 ),
                 notif_type=Notification.Type.INVOICE,
@@ -112,8 +211,105 @@ class InvoiceViewSet(viewsets.ModelViewSet):
             # nested invoice lines otherwise fetch their doctor/service per row.
             serializer.instance = self.get_queryset().get(pk=invoice.pk)
 
+    @action(detail=False, methods=["post"], url_path="pharmacy-sale")
+    def pharmacy_sale(self, request):
+        """Encaisse un panier pharmacie et met à jour facture, paiement et lots atomiquement."""
+        sale = PharmacySaleInputSerializer(data=request.data)
+        sale.is_valid(raise_exception=True)
+        lines = sale.validated_data["lines"]
+
+        with transaction.atomic():
+            medication_ids = {line["medication"] for line in lines}
+            medications = {
+                medication.pk: medication
+                for medication in Medication.objects.select_for_update().filter(
+                    pk__in=medication_ids, is_active=True
+                )
+            }
+            if len(medications) != len(medication_ids):
+                raise ValidationError(
+                    {"lines": "Un médicament sélectionné est introuvable ou inactif."}
+                )
+
+            service = MedicalService.objects.filter(
+                is_active=True, name__icontains="pharm"
+            ).order_by("id").first()
+            invoice_serializer = InvoiceSerializer(
+                data={
+                    "customer_name": sale.validated_data.get("customer_name", "").strip(),
+                    "customer_phone": sale.validated_data.get("customer_phone", "").strip(),
+                    "service": service.pk if service else None,
+                }
+            )
+            invoice_serializer.is_valid(raise_exception=True)
+            invoice = invoice_serializer.save(created_by=request.user)
+
+            total = 0
+            for line in lines:
+                medication = medications[line["medication"]]
+                item = InvoiceItem.objects.create(
+                    invoice=invoice,
+                    medication=medication,
+                    description=medication.name,
+                    quantity=line["quantity"],
+                    unit_price=medication.unit_price,
+                    service=service,
+                )
+                _deduct_invoice_item_stock(item, request.user)
+                total += item.total
+
+            if total <= 0:
+                raise ValidationError(
+                    {"lines": "Le panier doit avoir un montant supérieur à zéro."}
+                )
+            payment_serializer = PaymentSerializer(
+                data={
+                    "invoice": invoice.pk,
+                    "amount": total,
+                    "payment_method": sale.validated_data["payment_method"],
+                }
+            )
+            payment_serializer.is_valid(raise_exception=True)
+            payment = payment_serializer.save(received_by=request.user)
+            invoice.recalculate_totals()
+
+            _notify_billing_staff(
+                title="Vente pharmacie",
+                message=f"Vente {invoice.invoice_number} encaissée ({total}).",
+                notif_type=Notification.Type.PAYMENT,
+            )
+            log_record_action(
+                actor=request.user,
+                action=AuditLog.Action.CREATE,
+                table_name="billing.Invoice",
+                record_id=invoice.pk,
+                new={
+                    "invoice_number": invoice.invoice_number,
+                    "total": str(total),
+                    "payment": payment.payment_number,
+                },
+                request=request,
+            )
+            return Response(
+                {
+                    "invoice_id": invoice.pk,
+                    "invoice_number": invoice.invoice_number,
+                    "payment_id": payment.pk,
+                    "payment_number": payment.payment_number,
+                    "total": str(total),
+                },
+                status=status.HTTP_201_CREATED,
+            )
+
     @transaction.atomic
     def perform_update(self, serializer):
+        invoice = serializer.instance
+        next_status = serializer.validated_data.get("status", invoice.status)
+        if invoice.status == Invoice.Status.CANCELLED and next_status != Invoice.Status.CANCELLED:
+            raise ValidationError({"status": "Une facture annulée ne peut pas être réactivée."})
+        if next_status == Invoice.Status.CANCELLED and invoice.status != Invoice.Status.CANCELLED:
+            for item in invoice.items.select_related("medication", "invoice"):
+                _restore_invoice_item_stock(item, self.request.user)
         invoice = serializer.save()
         invoice.recalculate_totals()
 
@@ -243,6 +439,8 @@ class InvoiceViewSet(viewsets.ModelViewSet):
                     )
                 }
             )
+        for item in instance.items.select_related("medication", "invoice"):
+            _restore_invoice_item_stock(item, self.request.user)
         instance.delete()
 
 
@@ -269,11 +467,27 @@ class InvoiceItemViewSet(viewsets.ModelViewSet):
     @transaction.atomic
     def perform_create(self, serializer):
         invoice = serializer.validated_data["invoice"]
-        serializer.save(service=invoice.service)
+        item = serializer.save(service=invoice.service)
+        _deduct_invoice_item_stock(item, self.request.user)
 
     @transaction.atomic
     def perform_update(self, serializer):
         previous_invoice = serializer.instance.invoice
+        next_medication = serializer.validated_data.get(
+            "medication", serializer.instance.medication
+        )
+        if (
+            (next_medication.pk if next_medication else None)
+            != serializer.instance.medication_id
+            or (
+                serializer.instance.medication_id
+                and serializer.validated_data.get("quantity", serializer.instance.quantity)
+                != serializer.instance.quantity
+            )
+        ):
+            raise ValidationError(
+                {"quantity": "Retirez puis recréez une ligne médicament pour ajuster le stock."}
+            )
         item = serializer.save()
         item.invoice.recalculate_totals()
         if previous_invoice.pk != item.invoice_id:
@@ -282,6 +496,7 @@ class InvoiceItemViewSet(viewsets.ModelViewSet):
     @transaction.atomic
     def perform_destroy(self, instance):
         invoice = instance.invoice
+        _restore_invoice_item_stock(instance, self.request.user)
         instance.delete()
         invoice.recalculate_totals()
 

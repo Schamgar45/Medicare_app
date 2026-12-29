@@ -1,8 +1,21 @@
+import secrets
+import string
+
 from django.db.models import Q, Sum
 from rest_framework import serializers
 from django.utils import timezone
 
 from .models import Medication, MedicationBatch, StockMovement
+
+
+def generate_batch_number():
+    characters = string.ascii_uppercase + string.digits
+    year = timezone.localdate().year
+    while True:
+        suffix = "".join(secrets.choice(characters) for _ in range(6))
+        batch_number = f"STO-{suffix}-{year}"
+        if not MedicationBatch.objects.filter(batch_number=batch_number).exists():
+            return batch_number
 
 
 class MedicationSerializer(serializers.ModelSerializer):
@@ -52,6 +65,14 @@ class MedicationSerializer(serializers.ModelSerializer):
 class MedicationBatchSerializer(serializers.ModelSerializer):
 
     medication_name = serializers.CharField(source="medication.name", read_only=True)
+    batch_number = serializers.CharField(
+        required=False, allow_blank=True, default=generate_batch_number
+    )
+
+    def create(self, validated_data):
+        if not validated_data.get("batch_number"):
+            validated_data["batch_number"] = generate_batch_number()
+        return super().create(validated_data)
 
     class Meta:
         model = MedicationBatch

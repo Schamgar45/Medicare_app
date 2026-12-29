@@ -48,10 +48,10 @@ export function invoiceDoc(inv: Invoice): DocDef {
         signature={t('Cachet et signature')}
       >
         <div className="grid grid-cols-2 gap-x-[6mm]">
-          <Line k="Patient">{fullName(inv.patient_detail)}</Line>
-          <Line k="N° dossier">{inv.patient_detail?.patient_number}</Line>
+          <Line k="Client / patient">{fullName(inv.patient_detail) || inv.customer_name || 'Client comptoir'}</Line>
+          {inv.patient_detail && <Line k="N° dossier">{inv.patient_detail.patient_number}</Line>}
           {inv.service_detail && <Line k="Département">{inv.service_detail.name}</Line>}
-          {inv.patient_detail?.phone && <Line k="Téléphone">{inv.patient_detail.phone}</Line>}
+          {(inv.patient_detail?.phone || inv.customer_phone) && <Line k="Téléphone">{inv.patient_detail?.phone || inv.customer_phone}</Line>}
         </div>
         <table className="mt-[3mm] w-full border-collapse" style={{ fontSize: 'inherit' }}>
           <thead>
@@ -121,7 +121,7 @@ export function receiptDoc(p: Payment): DocDef {
         stampName={p.service_detail?.name}
         signature={`${t('Encaissé par')} ${p.received_by_name ?? '—'}`}
       >
-        <Line k="Reçu de">{fullName(p.patient_detail)}</Line>
+        <Line k="Reçu de">{fullName(p.patient_detail) || p.customer_name || 'Client comptoir'}</Line>
         <Line k="La somme de">
           <b>{money(p.amount)}</b>{' '}
           <span className="font-normal italic">

@@ -752,6 +752,23 @@ export interface paths {
         patch: operations["invoices_partial_update"];
         trace?: never;
     };
+    "/api/invoices/pharmacy-sale/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Encaisse un panier pharmacie et met à jour facture, paiement et lots atomiquement. */
+        post: operations["invoices_pharmacy_sale_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/lab/requests/": {
         parameters: {
             query?: never;
@@ -1829,7 +1846,6 @@ export interface components {
             /** Format: decimal */
             height?: string | null;
             blood_pressure?: string;
-            /** Format: int64 */
             heart_rate?: number | null;
             diagnosis?: string;
             observations?: string;
@@ -1855,7 +1871,6 @@ export interface components {
             /** Format: decimal */
             height?: string | null;
             blood_pressure?: string;
-            /** Format: int64 */
             heart_rate?: number | null;
             diagnosis?: string;
             observations?: string;
@@ -1960,8 +1975,10 @@ export interface components {
         Invoice: {
             readonly id: number;
             invoice_number?: string;
-            patient: number;
+            patient?: number | null;
             readonly patient_detail: components["schemas"]["InvoicePatient"];
+            customer_name?: string;
+            customer_phone?: string;
             service?: number | null;
             readonly service_detail: components["schemas"]["InvoiceService"];
             /** Format: decimal */
@@ -1992,7 +2009,6 @@ export interface components {
             billing_item?: number | null;
             medication?: number | null;
             description: string;
-            /** Format: int64 */
             quantity?: number;
             /** Format: decimal */
             unit_price?: string;
@@ -2012,7 +2028,6 @@ export interface components {
             billing_item?: number | null;
             medication?: number | null;
             description: string;
-            /** Format: int64 */
             quantity?: number;
             /** Format: decimal */
             unit_price?: string;
@@ -2028,7 +2043,9 @@ export interface components {
         /** @description Mixin de serializer : number_field / number_prefix, champ facultatif à la création. */
         InvoiceRequest: {
             invoice_number?: string;
-            patient: number;
+            patient?: number | null;
+            customer_name?: string;
+            customer_phone?: string;
             service?: number | null;
             /** Format: decimal */
             discount?: string | null;
@@ -2208,7 +2225,6 @@ export interface components {
             dosage?: string;
             manufacturer?: string;
             unit?: string;
-            /** Format: int64 */
             minimum_stock?: number;
             /** Format: decimal */
             unit_price?: string;
@@ -2224,10 +2240,9 @@ export interface components {
             readonly id: number;
             medication: number;
             readonly medication_name: string;
-            batch_number: string;
+            batch_number?: string;
             /** Format: date */
             expiration_date?: string | null;
-            /** Format: int64 */
             quantity?: number;
             /** Format: decimal */
             purchase_price?: string;
@@ -2236,10 +2251,9 @@ export interface components {
         };
         MedicationBatchRequest: {
             medication: number;
-            batch_number: string;
+            batch_number?: string;
             /** Format: date */
             expiration_date?: string | null;
-            /** Format: int64 */
             quantity?: number;
             /** Format: decimal */
             purchase_price?: string;
@@ -2251,7 +2265,6 @@ export interface components {
             dosage?: string;
             manufacturer?: string;
             unit?: string;
-            /** Format: int64 */
             minimum_stock?: number;
             /** Format: decimal */
             unit_price?: string;
@@ -2660,7 +2673,6 @@ export interface components {
             /** Format: decimal */
             height?: string | null;
             blood_pressure?: string;
-            /** Format: int64 */
             heart_rate?: number | null;
             diagnosis?: string;
             observations?: string;
@@ -2681,7 +2693,6 @@ export interface components {
             billing_item?: number | null;
             medication?: number | null;
             description?: string;
-            /** Format: int64 */
             quantity?: number;
             /** Format: decimal */
             unit_price?: string;
@@ -2689,7 +2700,9 @@ export interface components {
         /** @description Mixin de serializer : number_field / number_prefix, champ facultatif à la création. */
         PatchedInvoiceRequest: {
             invoice_number?: string;
-            patient?: number;
+            patient?: number | null;
+            customer_name?: string;
+            customer_phone?: string;
             service?: number | null;
             /** Format: decimal */
             discount?: string | null;
@@ -2742,7 +2755,6 @@ export interface components {
             batch_number?: string;
             /** Format: date */
             expiration_date?: string | null;
-            /** Format: int64 */
             quantity?: number;
             /** Format: decimal */
             purchase_price?: string;
@@ -2754,7 +2766,6 @@ export interface components {
             dosage?: string;
             manufacturer?: string;
             unit?: string;
-            /** Format: int64 */
             minimum_stock?: number;
             /** Format: decimal */
             unit_price?: string;
@@ -2800,7 +2811,6 @@ export interface components {
             dosage?: string;
             frequency?: string;
             duration?: string;
-            /** Format: int64 */
             quantity?: number | null;
             instructions?: string;
         };
@@ -2847,7 +2857,6 @@ export interface components {
             medication?: number;
             batch?: number | null;
             movement_type?: components["schemas"]["StockMovementTypeEnum"];
-            /** Format: int64 */
             quantity?: number;
             reason?: string;
             reference?: string;
@@ -2951,6 +2960,7 @@ export interface components {
             /** Format: decimal */
             readonly invoice_balance: string;
             readonly patient_detail: components["schemas"]["InvoicePatient"];
+            readonly customer_name: string;
             readonly service_detail: components["schemas"]["InvoiceService"];
             /** Format: decimal */
             amount: string;
@@ -3025,7 +3035,6 @@ export interface components {
             dosage?: string;
             frequency?: string;
             duration?: string;
-            /** Format: int64 */
             quantity?: number | null;
             instructions?: string;
             readonly dispensed_quantity: number;
@@ -3038,7 +3047,6 @@ export interface components {
             dosage?: string;
             frequency?: string;
             duration?: string;
-            /** Format: int64 */
             quantity?: number | null;
             instructions?: string;
         };
@@ -3099,7 +3107,6 @@ export interface components {
             readonly medication_name: string;
             batch?: number | null;
             movement_type: components["schemas"]["StockMovementTypeEnum"];
-            /** Format: int64 */
             quantity: number;
             reason?: string;
             reference?: string;
@@ -3111,7 +3118,6 @@ export interface components {
             medication: number;
             batch?: number | null;
             movement_type: components["schemas"]["StockMovementTypeEnum"];
-            /** Format: int64 */
             quantity: number;
             reason?: string;
             reference?: string;
@@ -4700,7 +4706,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
                 "application/json": components["schemas"]["InvoiceRequest"];
                 "application/x-www-form-urlencoded": components["schemas"]["InvoiceRequest"];
@@ -4750,7 +4756,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
                 "application/json": components["schemas"]["InvoiceRequest"];
                 "application/x-www-form-urlencoded": components["schemas"]["InvoiceRequest"];
@@ -4804,6 +4810,31 @@ export interface operations {
                 "application/json": components["schemas"]["PatchedInvoiceRequest"];
                 "application/x-www-form-urlencoded": components["schemas"]["PatchedInvoiceRequest"];
                 "multipart/form-data": components["schemas"]["PatchedInvoiceRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Invoice"];
+                };
+            };
+        };
+    };
+    invoices_pharmacy_sale_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["InvoiceRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["InvoiceRequest"];
+                "multipart/form-data": components["schemas"]["InvoiceRequest"];
             };
         };
         responses: {

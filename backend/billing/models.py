@@ -32,8 +32,12 @@ class Invoice(models.Model):
     invoice_number = models.CharField(max_length=50, unique=True)
 
     patient = models.ForeignKey(
-        Patient, on_delete=models.RESTRICT, related_name="invoices"
+        Patient, on_delete=models.RESTRICT, related_name="invoices",
+        null=True, blank=True,
     )
+    # Identité facultative pour les ventes au comptoir sans dossier patient.
+    customer_name = models.CharField(max_length=200, blank=True)
+    customer_phone = models.CharField(max_length=30, blank=True)
     # Département d'où vient la prestation (Laboratoire, Pharmacie...), choisi par la
     # réception / la caisse. Il détermine le nom et la couleur du cachet imprimé.
     service = models.ForeignKey(

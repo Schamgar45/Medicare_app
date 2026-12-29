@@ -10,7 +10,8 @@ npm run build               # production -> dossier dist/
 ```
 
 Prérequis : Node.js 20.19+ ou 22.12+. L'API Django doit tourner (`VITE_API_URL`, par défaut `http://127.0.0.1:8000`) et
-`CORS_ALLOWED_ORIGINS` du backend doit contenir l'adresse du front.
+`CORS_ALLOWED_ORIGINS` du backend doit contenir l'adresse du front. Vite peut utiliser le port `5174`
+si le port `5173` est déjà occupé ; les deux ports sont autorisés par la configuration locale du backend.
 
 ## Structure
 

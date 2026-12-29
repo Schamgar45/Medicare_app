@@ -73,7 +73,7 @@ export const NAV: NavItem[] = [
     to: '/billing',
     label: 'Facturation',
     icon: Receipt,
-    roles: ['ADMIN', 'RECEPTIONIST', 'CASHIER'],
+    roles: ['ADMIN', 'RECEPTIONIST', 'CASHIER', 'PHARMACIST'],
     group: 'Pharmacie & caisse',
     countKey: 'invoices',
   },

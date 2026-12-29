@@ -172,3 +172,19 @@ class MedicationBatchLedgerTests(APITestCase):
         )
         self.assertEqual(still_low.status_code, 201, still_low.data)
         self.assertEqual(Notification.objects.filter(user=self.pharmacist).count(), 1)
+
+    def test_new_batch_number_is_generated_when_omitted(self):
+        response = self.client.post(
+            "/api/medication-batches/",
+            {
+                "medication": self.medication.pk,
+                "quantity": 2,
+                "expiration_date": "2030-12-31",
+            },
+            format="json",
+        )
+        self.assertEqual(response.status_code, 201, response.data)
+        self.assertRegex(
+            response.data["batch_number"],
+            rf"^STO-[A-Z0-9]{{6}}-{timezone.localdate().year}$",
+        )

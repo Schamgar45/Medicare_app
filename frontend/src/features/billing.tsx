@@ -22,7 +22,7 @@ import { fmtDate, fmtDateTime, fullName, money, opts } from '@/lib/format';
 import { t, useLanguage } from '@/lib/i18n';
 import { Tabs, patientRel, serviceRel } from './common';
 
-const STAFF = ['RECEPTIONIST', 'CASHIER'] as const;
+const STAFF = ['RECEPTIONIST', 'CASHIER', 'PHARMACIST'] as const;
 const PAY_METHODS = ['CASH', 'MOBILE_MONEY', 'BANK', 'CARD', 'INSURANCE'];
 
 const invoiceCfg: ResourceConfig<Invoice> = {
@@ -35,7 +35,7 @@ const invoiceCfg: ResourceConfig<Invoice> = {
   ordering: '-invoice_date',
   embedded: true,
   detailPath: (i) => `/billing/invoices/${i.id}`,
-  mobileTitle: (i) => `${i.invoice_number} · ${fullName(i.patient_detail)}`,
+  mobileTitle: (i) => `${i.invoice_number} · ${fullName(i.patient_detail) || i.customer_name || 'Client comptoir'}`,
   filters: [
     {
       name: 'status',
@@ -54,7 +54,7 @@ const invoiceCfg: ResourceConfig<Invoice> = {
     {
       key: 'p',
       header: 'Patient',
-      render: (i) => <span className="font-semibold">{fullName(i.patient_detail)}</span>,
+      render: (i) => <span className="font-semibold">{fullName(i.patient_detail) || i.customer_name || 'Client comptoir'}</span>,
       hideOnMobile: true,
     },
     { key: 's', header: 'Département', render: (i) => i.service_detail?.name || '—' },
@@ -76,10 +76,11 @@ const invoiceCfg: ResourceConfig<Invoice> = {
       name: 'patient',
       label: 'Patient',
       type: 'relation',
-      required: true,
       relation: patientRel,
       full: true,
     },
+    { name: 'customer_name', label: 'Nom du client (vente comptoir)', type: 'text', full: true },
+    { name: 'customer_phone', label: 'Téléphone du client', type: 'text', full: true },
     {
       name: 'service',
       label: "Département (d'où vient le service)",
@@ -102,7 +103,7 @@ const paymentCfg: ResourceConfig<Payment> = {
   canDelete: true,
   ordering: '-payment_date',
   embedded: true,
-  mobileTitle: (p) => `${p.payment_number} · ${fullName(p.patient_detail)}`,
+  mobileTitle: (p) => `${p.payment_number} · ${fullName(p.patient_detail) || p.customer_name || 'Client comptoir'}`,
   filters: [{ name: 'payment_method', label: 'Tous les modes', options: opts(PAY_METHODS) }],
   columns: [
     {
@@ -113,7 +114,7 @@ const paymentCfg: ResourceConfig<Payment> = {
     {
       key: 'p',
       header: 'Patient',
-      render: (p) => <span className="font-semibold">{fullName(p.patient_detail)}</span>,
+      render: (p) => <span className="font-semibold">{fullName(p.patient_detail) || p.customer_name || 'Client comptoir'}</span>,
       hideOnMobile: true,
     },
     { key: 'f', header: 'Facture', render: (p) => p.invoice_number },
@@ -376,7 +377,7 @@ export function InvoiceDetailPage() {
       </button>
       <PageHeader
         title={`Facture ${inv.invoice_number}`}
-        subtitle={`${fullName(inv.patient_detail)} · ${fmtDate(inv.invoice_date)}`}
+        subtitle={`${fullName(inv.patient_detail) || inv.customer_name || 'Client comptoir'} · ${fmtDate(inv.invoice_date)}`}
         actions={
           <>
             <StatusBadge value={inv.status} />
@@ -449,7 +450,8 @@ export function InvoiceDetailPage() {
                 <div className="card p-5">
                   <InfoGrid
                     items={[
-                      ['Patient', fullName(inv.patient_detail)],
+                      ['Client / patient', fullName(inv.patient_detail) || inv.customer_name || 'Client comptoir'],
+                      ['Téléphone', inv.patient_detail?.phone || inv.customer_phone],
                       ['Département', inv.service_detail?.name],
                       ['Date', fmtDate(inv.invoice_date)],
                     ]}
