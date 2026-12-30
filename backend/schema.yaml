@@ -5640,8 +5640,9 @@ components:
           maxLength: 20
         heart_rate:
           type: integer
-          maximum: 2147483647
-          minimum: -2147483648
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
           nullable: true
         diagnosis:
           type: string
@@ -5707,8 +5708,9 @@ components:
           maxLength: 20
         heart_rate:
           type: integer
-          maximum: 2147483647
-          minimum: -2147483648
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
           nullable: true
         diagnosis:
           type: string
@@ -6079,8 +6081,9 @@ components:
           maxLength: 255
         quantity:
           type: integer
-          maximum: 2147483647
+          maximum: 9223372036854775807
           minimum: 0
+          format: int64
         unit_price:
           type: string
           format: decimal
@@ -6146,8 +6149,9 @@ components:
           maxLength: 255
         quantity:
           type: integer
-          maximum: 2147483647
+          maximum: 9223372036854775807
           minimum: 0
+          format: int64
         unit_price:
           type: string
           format: decimal
@@ -6652,8 +6656,9 @@ components:
           maxLength: 50
         minimum_stock:
           type: integer
-          maximum: 2147483647
+          maximum: 9223372036854775807
           minimum: 0
+          format: int64
         unit_price:
           type: string
           format: decimal
@@ -6700,8 +6705,9 @@ components:
           nullable: true
         quantity:
           type: integer
-          maximum: 2147483647
+          maximum: 9223372036854775807
           minimum: 0
+          format: int64
         purchase_price:
           type: string
           format: decimal
@@ -6728,8 +6734,9 @@ components:
           nullable: true
         quantity:
           type: integer
-          maximum: 2147483647
+          maximum: 9223372036854775807
           minimum: 0
+          format: int64
         purchase_price:
           type: string
           format: decimal
@@ -6760,8 +6767,9 @@ components:
           maxLength: 50
         minimum_stock:
           type: integer
-          maximum: 2147483647
+          maximum: 9223372036854775807
           minimum: 0
+          format: int64
         unit_price:
           type: string
           format: decimal
@@ -7461,8 +7469,9 @@ components:
           maxLength: 20
         heart_rate:
           type: integer
-          maximum: 2147483647
-          minimum: -2147483648
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
           nullable: true
         diagnosis:
           type: string
@@ -7510,8 +7519,9 @@ components:
           maxLength: 255
         quantity:
           type: integer
-          maximum: 2147483647
+          maximum: 9223372036854775807
           minimum: 0
+          format: int64
         unit_price:
           type: string
           format: decimal
@@ -7644,8 +7654,9 @@ components:
           nullable: true
         quantity:
           type: integer
-          maximum: 2147483647
+          maximum: 9223372036854775807
           minimum: 0
+          format: int64
         purchase_price:
           type: string
           format: decimal
@@ -7674,8 +7685,9 @@ components:
           maxLength: 50
         minimum_stock:
           type: integer
-          maximum: 2147483647
+          maximum: 9223372036854775807
           minimum: 0
+          format: int64
         unit_price:
           type: string
           format: decimal
@@ -7784,8 +7796,9 @@ components:
           maxLength: 100
         quantity:
           type: integer
-          maximum: 2147483647
-          minimum: -2147483648
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
           nullable: true
         instructions:
           type: string
@@ -7876,8 +7889,9 @@ components:
           $ref: '#/components/schemas/StockMovementTypeEnum'
         quantity:
           type: integer
-          maximum: 2147483647
+          maximum: 9223372036854775807
           minimum: 0
+          format: int64
         reason:
           type: string
         reference:
@@ -8344,8 +8358,9 @@ components:
           maxLength: 100
         quantity:
           type: integer
-          maximum: 2147483647
-          minimum: -2147483648
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
           nullable: true
         instructions:
           type: string
@@ -8381,8 +8396,9 @@ components:
           maxLength: 100
         quantity:
           type: integer
-          maximum: 2147483647
-          minimum: -2147483648
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
           nullable: true
         instructions:
           type: string
@@ -8524,8 +8540,9 @@ components:
           $ref: '#/components/schemas/StockMovementTypeEnum'
         quantity:
           type: integer
-          maximum: 2147483647
+          maximum: 9223372036854775807
           minimum: 0
+          format: int64
         reason:
           type: string
         reference:
@@ -8559,8 +8576,9 @@ components:
           $ref: '#/components/schemas/StockMovementTypeEnum'
         quantity:
           type: integer
-          maximum: 2147483647
+          maximum: 9223372036854775807
           minimum: 0
+          format: int64
         reason:
           type: string
         reference:
