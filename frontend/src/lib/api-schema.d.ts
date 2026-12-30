@@ -1846,6 +1846,7 @@ export interface components {
             /** Format: decimal */
             height?: string | null;
             blood_pressure?: string;
+            /** Format: int64 */
             heart_rate?: number | null;
             diagnosis?: string;
             observations?: string;
@@ -1871,6 +1872,7 @@ export interface components {
             /** Format: decimal */
             height?: string | null;
             blood_pressure?: string;
+            /** Format: int64 */
             heart_rate?: number | null;
             diagnosis?: string;
             observations?: string;
@@ -2009,6 +2011,7 @@ export interface components {
             billing_item?: number | null;
             medication?: number | null;
             description: string;
+            /** Format: int64 */
             quantity?: number;
             /** Format: decimal */
             unit_price?: string;
@@ -2028,6 +2031,7 @@ export interface components {
             billing_item?: number | null;
             medication?: number | null;
             description: string;
+            /** Format: int64 */
             quantity?: number;
             /** Format: decimal */
             unit_price?: string;
@@ -2225,6 +2229,7 @@ export interface components {
             dosage?: string;
             manufacturer?: string;
             unit?: string;
+            /** Format: int64 */
             minimum_stock?: number;
             /** Format: decimal */
             unit_price?: string;
@@ -2243,6 +2248,7 @@ export interface components {
             batch_number?: string;
             /** Format: date */
             expiration_date?: string | null;
+            /** Format: int64 */
             quantity?: number;
             /** Format: decimal */
             purchase_price?: string;
@@ -2254,6 +2260,7 @@ export interface components {
             batch_number?: string;
             /** Format: date */
             expiration_date?: string | null;
+            /** Format: int64 */
             quantity?: number;
             /** Format: decimal */
             purchase_price?: string;
@@ -2265,6 +2272,7 @@ export interface components {
             dosage?: string;
             manufacturer?: string;
             unit?: string;
+            /** Format: int64 */
             minimum_stock?: number;
             /** Format: decimal */
             unit_price?: string;
@@ -2673,6 +2681,7 @@ export interface components {
             /** Format: decimal */
             height?: string | null;
             blood_pressure?: string;
+            /** Format: int64 */
             heart_rate?: number | null;
             diagnosis?: string;
             observations?: string;
@@ -2693,6 +2702,7 @@ export interface components {
             billing_item?: number | null;
             medication?: number | null;
             description?: string;
+            /** Format: int64 */
             quantity?: number;
             /** Format: decimal */
             unit_price?: string;
@@ -2755,6 +2765,7 @@ export interface components {
             batch_number?: string;
             /** Format: date */
             expiration_date?: string | null;
+            /** Format: int64 */
             quantity?: number;
             /** Format: decimal */
             purchase_price?: string;
@@ -2766,6 +2777,7 @@ export interface components {
             dosage?: string;
             manufacturer?: string;
             unit?: string;
+            /** Format: int64 */
             minimum_stock?: number;
             /** Format: decimal */
             unit_price?: string;
@@ -2811,6 +2823,7 @@ export interface components {
             dosage?: string;
             frequency?: string;
             duration?: string;
+            /** Format: int64 */
             quantity?: number | null;
             instructions?: string;
         };
@@ -2857,6 +2870,7 @@ export interface components {
             medication?: number;
             batch?: number | null;
             movement_type?: components["schemas"]["StockMovementTypeEnum"];
+            /** Format: int64 */
             quantity?: number;
             reason?: string;
             reference?: string;
@@ -3035,6 +3049,7 @@ export interface components {
             dosage?: string;
             frequency?: string;
             duration?: string;
+            /** Format: int64 */
             quantity?: number | null;
             instructions?: string;
             readonly dispensed_quantity: number;
@@ -3047,6 +3062,7 @@ export interface components {
             dosage?: string;
             frequency?: string;
             duration?: string;
+            /** Format: int64 */
             quantity?: number | null;
             instructions?: string;
         };
@@ -3107,6 +3123,7 @@ export interface components {
             readonly medication_name: string;
             batch?: number | null;
             movement_type: components["schemas"]["StockMovementTypeEnum"];
+            /** Format: int64 */
             quantity: number;
             reason?: string;
             reference?: string;
@@ -3118,6 +3135,7 @@ export interface components {
             medication: number;
             batch?: number | null;
             movement_type: components["schemas"]["StockMovementTypeEnum"];
+            /** Format: int64 */
             quantity: number;
             reason?: string;
             reference?: string;
